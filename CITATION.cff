@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying research note using the preferred citation below."
+type: software
+title: "Decimation, Maximal Dimension, and Self-Similarity of p-adic Path Sets"
+authors:
+  - given-names: Yuanhongde
+    family-names: Wang
+    orcid: "https://orcid.org/0009-0002-0915-1481"
+date-released: "2026-12-23"
+license-url: "https://github.com/zianyan233/hare-vavra-padic-decimation/blob/main/LICENSE"
+repository-code: "https://github.com/zianyan233/hare-vavra-padic-decimation"
+keywords:
+  - p-adic path set fractals
+  - decimation
+  - Hausdorff dimension
+  - p-adic self-similar sets
+  - iterated function systems
+  - finite automata
+  - Fourier decay
+preferred-citation:
+  type: unpublished
+  title: "Decimation, Maximal Dimension, and Self-Similarity of p-adic Path Sets"
+  authors:
+    - given-names: Yuanhongde
+      family-names: Wang
+      orcid: "https://orcid.org/0009-0002-0915-1481"
+  year: 2026
+  month: 12
+  notes: "Zenodo DOI pending."

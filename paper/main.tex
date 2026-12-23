@@ -1,0 +1,487 @@
+% SPDX-License-Identifier: LicenseRef-AllRightsReserved-NoClaude
+% Copyright (c) 2026 Yuanhongde Wang (zianyan233). All rights reserved.
+
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Qp}{\mathbb{Q}_p}
+\newcommand{\Zp}{\mathbb{Z}_p}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\dimH}{\dim_{\mathrm{H},p}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}_p}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\wait}{\mathrm{wait}}
+
+\title[Decimation of $p$-adic Path Sets]{Decimation, Maximal Dimension, and Self-Similarity\\ of $p$-adic Path Sets}
+
+\author{Yuanhongde Wang}
+\date{December 2026}
+\thanks{ORCID: \href{https://orcid.org/0009-0002-0915-1481}{0009-0002-0915-1481}. Repository and exact Python verification scripts: \url{https://github.com/zianyan233/hare-vavra-padic-decimation}.}
+
+\subjclass[2020]{Primary 28A80; Secondary 11F85, 37B10, 68Q45}
+\keywords{$p$-adic path set fractals, decimation, Hausdorff dimension, iterated function systems, finite automata, Fourier decay}
+
+\begin{document}
+
+\begin{abstract}
+Hare and V\'avra (\emph{J.\ Fractal Geom.}\ 11 (2024), 247--287) studied $p$-adic self-similar sets satisfying a rational-translation condition~(C) inside the class of $p$-adic path set fractals, proved a coprime-cycle sufficient condition for maximal Hausdorff dimension under arithmetic decimation $\psi_{j,k}$, and posed two open questions in Section~8: under what more general conditions does decimation of a $p$-adic path set fractal achieve maximal dimension, and under what conditions is the decimation of a $p$-adic self-similar set again a $p$-adic self-similar set?
+
+We answer the first question completely for all nonempty $p$-adic path set fractals presented by finite directed graphs (including non-strongly-connected, multi-period, multi-entry, nondeterministic, and transient graphs): we prove an exact phase-class formula for $\dim_{\mathrm{H},p}\psi_{j,k}(K)$ valid for all offsets $j\ge 0$ and all strides $k$ above a single graph-dependent threshold $k_0(G)$, removing the coprime return-length hypothesis, together with a finite forbidden-word test deciding maximality at every smaller stride $k\ge 1$. For the second question, we distinguish literal contractions (allowing constant maps), injective linear contractions, signed contractions, and condition~(C): we characterize finite-quotient self-similarity by uniform boundedness of minimal mod-$p^n$ covers $h_n$ (plus absence of isolated points in the injective case), prove via a saturated carry safety automaton that signed self-similarity of a nonsingleton path set fractal automatically forces rational translations and hence condition~(C), and give a fixed-arity decision procedure with unknown contraction exponents. For the eventually homogeneous family $Y = A_0 + p^L C_D$ ($L \ge 1$, $\emptyset \ne A_0 \subseteq \{0,\dots,p^L-1\}$, $D\subseteq\{0,\dots,p-1\}$, $2\le |D|<p$), we prove exact affine rigidity of $C_D$ and obtain a complete terminating de Bruijn cycle criterion, producing explicit condition~(C) fractals whose maximal-dimension decimations fail to be self-similar even under arbitrary unit slopes. Finally, we prove a self-contained Fourier-decay decimation theorem: any Borel probability measure $\mu$ on $\mathbb{Z}_p$ with primitive Fourier decay $O(p^{-\delta n})$ ($\delta>0$) has decimations whose supports equal $A_j + p\mathbb{Z}_p$ (where $A_j$ is the set of $j$-th digits occurring with positive $\mu$-probability) for all $j\ge 0$ and sufficiently large $k$, achieving dimension~$1$ and condition~(C).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Let $p$ be a prime and let $\Zp$ denote the ring of $p$-adic integers with standard expansion $x = \sum_{n\ge 0} a_n p^n$, $a_n \in \{0,1,\dots,p-1\}$, and ultrametric $|x|_p = p^{-v_p(x)}$. For integers $j \ge 0$ and $k \ge 1$, the \emph{decimation operator} $\psi_{j,k}$ extracts the digits of $x$ along the arithmetic progression $j + nk$:
+\[
+  \psi_{j,k}\!\left(\sum_{n\ge 0} a_n p^n\right) = \sum_{n\ge 0} a_{j+nk} p^n.
+\]
+A \emph{$p$-adic path set fractal}~\cite{AbramLagarias2014a,AbramLagarias2014b} is the image in $\Zp$ of the set of infinite words accepted by a finite automaton (directed labeled graph) on $\{0,\dots,p-1\}$ in which every state is accepting (cf.~\cite{AlloucheShallit2003,PerrinPin2004}). Abram and Lagarias~\cite{AbramLagarias2014b} showed that path sets are closed under decimation; subsequently Abram, Lagarias, and Slonim~\cite{AbramLagariasSlonim2021a,AbramLagariasSlonim2021b} established weak shift-invariance, finiteness of the full decimation family $\mathfrak{D}(\mathcal{P}) = \{\psi_{j,k}(\mathcal{P}) : j\ge 0,\, k\ge 1\}$, explicit modified higher-power presentations (Theorems~3.2 and~3.6 of~\cite{AbramLagariasSlonim2021b}), and uniform right-resolving state bounds independent of $k$ (Theorems~1.7 and~3.9 of~\cite{AbramLagariasSlonim2021b}). Those works do not address Hausdorff dimension formulas for decimations or $p$-adic self-similarity.
+
+Hare and V\'avra~\cite{HareVavra2024} studied $p$-adic iterated function systems (IFSs) satisfying \emph{condition~(C)}: maps $F_i(x) = \varepsilon_i p^{m_i} x + d_i$ with $\varepsilon_i \in \{\pm 1\}$, $m_i \ge 1$, $d_i \in \Zp \cap \QQ$, at least two maps, and at least two distinct fixed points. They proved that every attractor of a condition~(C) IFS is a $p$-adic path set fractal recognized by a deterministic finite automaton (DFA) with a unique essential class, and in Section~7 (Theorem~7.1, p.~280) they proved a sufficient condition for decimation to achieve \emph{maximal dimension}: if every maximal loop class $L$ of an NDFA presenting $K$ admits a vertex with two return paths of coprime length, then for sufficiently large $k$ and any offset $j$,
+\[
+  \dimH \psi_{j,k}(K) = \max_L \log_p |E(L)|,
+\]
+where $E(L)$ is the set of digits occurring on internal edges of $L$. (Implicitly, the NDFA is accessible so every loop class is reachable.) In Section~8 (pp.~284--285), Hare and V\'avra raised two unnumbered open questions:
+\begin{enumerate}[label=(Q\arabic*)]
+  \item Under what more general conditions does the decimation $\psi_{j,k}(K)$ of a $p$-adic path set fractal have maximal dimension?
+  \item Under what conditions is the decimation $\psi_{j,k}(K)$ of a $p$-adic self-similar set again a $p$-adic self-similar set?
+\end{enumerate}
+
+The purpose of this paper is to give a complete, self-contained resolution of~(Q1) and a structural, partially algorithmic resolution of~(Q2) (carefully separating what is decided in general from what remains open). Our main results are as follows:
+
+\begin{itemize}
+  \item \emph{Exact eventual dimension and small-stride maximality (Section~\ref{sec:dim}).} For any nonempty $p$-adic path set fractal $K$ presented by an accessible finite NDFA $G$, Theorem~\ref{thm:phase-dim} gives an exact phase-class formula for $\dimH\psi_{j,k}(K)$ valid for all $j\ge 0$ and all $k \ge k_0(G)$, with a single cutoff independent of $j$, completely removing the coprime return-length hypothesis of~\cite[Theorem~7.1]{HareVavra2024}. In particular, eventual maximality for all large $k$ holds if and only if some cyclic SCC $L$ attains $|E_{L,i}| = M = \max_{L'} |E(L')|$ at every phase $i$. Theorem~\ref{thm:small-stride} gives a finite forbidden-word test deciding maximality at every smaller stride $k \ge 1$.
+  \item \emph{Finite-quotient self-similarity and carry automaton (Section~\ref{sec:carry}).} We carefully distinguish Hare and V\'avra's literal p.~247 definition of linear contraction (which permits slope $0$, i.e., constant maps) from injective linear contractions ($a_i \in p\Zp\setminus\{0\}$), signed contractions ($a_i = \pm p^{m_i}$), and condition~(C). Theorem~\ref{thm:quotient} characterizes finite-quotient self-similarity by uniform boundedness of minimal mod-$p^n$ covers $h_n$ (plus absence of isolated points in the injective case, shown necessary by explicit literal-definition counterexamples). Theorem~\ref{thm:carry} uses a finite saturated carry safety automaton to show that for every nonsingleton path set fractal, signed self-similarity with arbitrary $\Zp$-translations automatically implies rational translations and hence condition~(C). Theorem~\ref{thm:switch} modifies this automaton with permanent activation switches to decide existence of a condition~(C) IFS of any prescribed size $N \ge 2$ with unknown exponents $m_i \ge 1$.
+  \item \emph{Affine rigidity and finite cycle test (Section~\ref{sec:cycle}).} For homogeneous Cantor sets $C_D = \{\sum_{r\ge 0} a_r p^r : a_r \in D\}$ with $D \subseteq \{0,\dots,p-1\}$ and $2 \le |D| < p$, Lemma~\ref{lem:rigidity} proves exact affine rigidity: $u C_D + c \subseteq C_D$ ($u \in \Zp^\times$, $c \in \Zp$) forces $u = +1, c = 0$, or else $u = -1$ with ordinary integer reflection symmetry $\min D + \max D - D = D$ and $c = (\min D + \max D)/(1-p)$. Theorem~\ref{thm:cycle} turns this into a complete terminating de Bruijn cycle criterion for self-similarity of $Y = A_0 + p^L C_D$, yielding explicit condition~(C) fractals whose maximal-dimension decimations fail to be self-similar even under arbitrary unit slopes, as well as a $p=5$ example demonstrating that modular symmetry does not suffice.
+  \item \emph{Decimation under Fourier decay (Section~\ref{sec:fourier}).} Stepping beyond path sets, Theorem~\ref{thm:fourier} proves by completely elementary finite discrete Fourier inversion on $\ZZ/p^N\ZZ$ that if a Borel probability measure $\mu$ on $\Zp$ with support $S$ satisfies $|\widehat{\mu}(h/p^n)| \le C p^{-\delta n}$ for all $n \ge 1$ and $p \nmid h$ ($\delta > 0$), then setting $\pi_j(a) = \mu(\{x \in \Zp : a_j(x) = a\})$ and $A_j = \{a : \pi_j(a) > 0\}$, for all sufficiently large $k \ge k_0(\mu)$ and every $j \ge 0$, $(\psi_{j,k})_*\mu$ has a continuous Haar density uniformly close to $p\pi_j(a_0(y))$, so $\psi_{j,k}(S) = A_j + p\Zp$ (and $= \Zp$ for all sufficiently large $j$), which has dimension~$1$ and satisfies condition~(C).
+\end{itemize}
+
+We emphasize the exact scope of our answer to~(Q2). While Theorem~\ref{thm:quotient} provides a characterization in terms of residue sets $Y_n$ and Theorem~\ref{thm:switch} decides condition~(C) for every fixed number of maps $N$, it is largely a projective-limit reformulation and does not yield a general terminating decision algorithm when $N$ is unbounded; Theorem~\ref{thm:cycle} provides a complete finite decision procedure specifically for the eventually homogeneous subclass $A_0 + p^L C_D$. General decidability of condition~(C) for arbitrary path set decimations remains open (Section~\ref{sec:remarks}).
+
+\section{Notation and Preliminaries}\label{sec:prelim}
+
+Throughout, $p$ is a fixed prime, $\Sigma_p = \{0,1,\dots,p-1\}$, and every $x \in \Zp$ has a unique expansion $x = \sum_{n\ge 0} a_n(x) p^n$ with $a_n(x) \in \Sigma_p$. The ultrametric diameter is $\diam(X) = \sup_{x,y\in X} |x-y|_p$, and the $p$-adic Hausdorff dimension $\dimH(X)$ is defined via the standard $d$-dimensional Hausdorff outer measure built from sets of diameter less than $\delta$ as in~\cite[Section~2.5]{HareVavra2024} (and~\cite{AbramLagarias2014a}). For any countable family of sets $X_i \subseteq \Zp$, $\dimH(\bigcup_i X_i) = \sup_i \dimH(X_i)$; for any finite word $W \in \Sigma_p^r$, prepending $W$ is the similarity $x \mapsto \sum_{i<r} W_i p^i + p^r x$ scaling distances by $p^{-r}$, so it preserves $\dimH$.
+
+A \emph{nondeterministic finite automaton} (NDFA) on $\Sigma_p$ is a triple $G = (V, E, V_0)$ with finite state set $V$, transitions $E \subseteq V \times \Sigma_p \times V$, and nonempty start set $V_0 \subseteq V$. All states are accepting: a finite word $a_0 \cdots a_m$ is accepted if it labels a walk starting in $V_0$, and an infinite word $a_0 a_1 \cdots \in \Sigma_p^\infty$ is accepted if every finite prefix is accepted. (Multiple start states are allowed for convenience; adding one extra initial state copying the outgoing edges of $V_0$ reduces to the single-start convention of~\cite[Section~2.2]{HareVavra2024} without changing the accepted infinite language.) By K\"onig's lemma, since $G$ is finite, an infinite word is accepted if and only if it labels an infinite walk in $G$ starting in $V_0$. Its projection $K = \{\sum_{n\ge 0} a_n p^n : a_0 a_1 \cdots \text{ accepted by } G\} \subseteq \Zp$ is a \emph{$p$-adic path set fractal} (compact in $\Zp$). A \emph{deterministic finite automaton} (DFA) has at most one outgoing edge labeled $a$ from each vertex; we write its transition function as $\delta : Q \times \Sigma_p \to Q \cup \{\bot\}$ with an absorbing sink $\bot$. Following standard automata terminology~\cite{PerrinPin2004,AbramLagariasSlonim2021b}, a finite automaton is \emph{accessible} if every state is reachable from the start set, \emph{coaccessible} (or \emph{pruned}) if every state has at least one outgoing transition (so every accepted finite word extends to an accepted infinite word), and \emph{trim} if it is both accessible and coaccessible. Note that closed $\omega$-languages (all states accepting) are precisely the languages recognized by finite safety automata~\cite{PerrinPin2004}.
+
+If $G$ is an \emph{accessible} finite NDFA (coaccessibility outside cyclic components is not required in Section~\ref{sec:dim}), let $\mathcal{L}(G)$ be the set of strongly connected components (SCCs) $L \subseteq V$ containing at least one directed edge internal to $L$ (equivalently, containing at least one directed cycle). Hare and V\'avra call SCCs \emph{loop classes} and sinks of the condensation DAG \emph{essential classes}. For each $L \in \mathcal{L}(G)$, let $h_L \ge 1$ be the greatest common divisor of the lengths of all directed cycles contained in $L$ (the period of $L$; see~\cite[Section~4.5]{LindMarcus1995}). Fixing $v_0 \in L$, every closed walk in $L$ decomposes into simple cycles and therefore has length divisible by $h_L$. Consequently, all walks in $L$ from $v_0$ to any given $u \in L$ have the same length modulo $h_L$, giving a unique partition (up to cyclic relabeling)
+\[
+  L = C_0 \sqcup C_1 \sqcup \cdots \sqcup C_{h_L - 1}
+\]
+into nonempty cyclic classes such that every edge internal to $L$ moves from $C_i$ to $C_{i+1 \bmod h_L}$. Because every vertex in $L$ lies on a cycle in $L$, every vertex has internal out-degree at least $1$. We write $E_{L,i} \subseteq \Sigma_p$ for the set of labels of internal edges leaving $C_i$ (so $|E_{L,i}| \ge 1$), and $E(L) = \bigcup_{i=0}^{h_L-1} E_{L,i}$.
+
+Finally, we recall the definitions of $p$-adic self-similarity from~\cite[pp.~247--248]{HareVavra2024} (building on~\cite{Hutchinson1981,LapidusLu2009}). A map $F : \Qp \to \Qp$, $F(x) = a x + b$, satisfies $|F(x) - F(y)|_p < |x - y|_p$ for all $x \ne y$ if and only if $a \in p\Zp$ and $b \in \Qp$. Every finite family $\mathcal{F} = \{F_1,\dots,F_N\}$ of such contractions has a unique nonempty compact attractor $Y \subset \Qp$ with $Y = \bigcup_{i=1}^N F_i(Y)$. Note that if $Y \subseteq \Zp$ is nonempty and $F(x) = ax + b$ satisfies $a \in p\Zp$ and $F(Y) \subseteq Y$, then picking any $x \in Y$ yields $b = F(x) - ax \in \Zp$ automatically. We carefully distinguish four classes:
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Literal linear contractions} (\cite[p.~247]{HareVavra2024}): $a_i \in p\Zp$ ($a_i = 0$, i.e., constant maps, literally permitted).
+  \item \emph{Injective linear contractions}: $a_i \in p\Zp \setminus \{0\}$, i.e., $a_i = u_i p^{m_i}$ with $m_i \ge 1$ and $u_i \in \Zp^\times$.
+  \item \emph{Signed linear contractions}: $a_i = \varepsilon_i p^{m_i}$ with $m_i \ge 1$ and $\varepsilon_i \in \{\pm 1\}$, arbitrary $b_i \in \Zp$.
+  \item \emph{Condition~(C)} (\cite[p.~248]{HareVavra2024}): signed linear contractions with $b_i \in \Zp \cap \QQ$, $N \ge 2$, and at least two maps having distinct fixed points.
+\end{enumerate}
+
+When constructing an NDFA for a condition~(C) attractor via the carry transducer of~\cite[Theorem~3.3]{HareVavra2024}, multi-digit output labels on transitions must be split into chains of single-digit edges so that edge count matches output digit length, as noted in~\cite[Remark~7.2]{HareVavra2024}.
+
+\section{Eventual Decimation Dimension and Small-Stride Maximality}\label{sec:dim}
+
+\begin{theorem}[Phase-class decimation dimension]\label{thm:phase-dim}
+Let $K \subseteq \Zp$ be a \emph{nonempty} $p$-adic path set fractal presented by an accessible finite NDFA $G = (V, E, V_0)$ on $\Sigma_p$, and let $\mathcal{L} = \mathcal{L}(G)$ (nonempty since $K \ne \emptyset$). For each $L \in \mathcal{L}$, with cyclic classes $C_0,\dots,C_{h_L-1}$ and phase alphabets $E_{L,i}$ as in Section~\ref{sec:prelim}, define the nonempty set of admissible phase offsets
+\[
+  B_L = \bigl\{\, i - t \bmod h_L : \text{there is a walk in } G \text{ from } V_0 \text{ of length } t \ge 0 \text{ ending in } C_i \,\bigr\}.
+\]
+Then there exists an integer $k_0 = k_0(G) \ge 1$, independent of the offset $j$, such that for every $j \ge 0$ and every $k \ge k_0$, setting $g_L = \gcd(k, h_L)$,
+\begin{equation}\label{eq:phase-dim}
+  \dimH \psi_{j,k}(K)
+  = \max_{L \in \mathcal{L},\; b \in B_L}
+    \frac{g_L}{h_L}
+    \sum_{\substack{0 \le i < h_L \\ i \equiv j + b \bmod g_L}}
+    \log_p |E_{L,i}|.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Observe first that the right-hand side of~\eqref{eq:phase-dim} is invariant under cyclically shifting the class labels of $L$, since both $E_{L,i}$ and $B_L$ shift identically, and every summand satisfies $\log_p |E_{L,i}| \ge 0$ because $|E_{L,i}| \ge 1$. Moreover, $B_L \ne \emptyset$ because $G$ is accessible, and every infinite walk in $G$ visits a weakly monotone sequence of SCCs in the condensation DAG and thus eventually enters and stays inside some $L \in \mathcal{L}$.
+
+\emph{Upper bound (valid for all $j \ge 0$ and $k \ge 1$).}
+Decompose $K = \bigcup_{L\in\mathcal{L}} \bigcup_{T\ge 0} \bigcup_{v\in L} K_{L,T,v}$, where $K_{L,T,v}$ is the set of points in $K$ admitting an infinite walk from $V_0$ that is at $v \in L$ at time $T$ and stays in $L$ for all times $t \ge T$. Whenever $K_{L,T,v} \ne \emptyset$ and $v \in C_i$, the residue $b = i - T \bmod h_L$ lies in $B_L$. Choose $n_0 \ge 0$ with $j + n_0 k \ge T$. For every $n \ge n_0$, the walk at time $j + nk$ lies in class $\phi(n) = (i + j + nk - T) \bmod h_L = (j + b + nk) \bmod h_L$, so its digit belongs to $E_{L,\phi(n)}$. Hence
+\[
+  \psi_{j,k}(K_{L,T,v}) \subseteq \Sigma_p^{n_0} \times \prod_{n \ge n_0} E_{L,\phi(n)},
+\]
+where we identify infinite digit strings with their points in $\Zp$. As $n$ ranges over any block of $q_L = h_L / g_L$ consecutive integers, $\phi(n)$ traverses the residue class $\{0 \le i < h_L : i \equiv j + b \bmod g_L\}$ exactly once. Therefore the number $N_m$ of length-$m$ prefixes satisfies
+\[
+  \lim_{m\to\infty} \frac{\log_p N_m}{m}
+  = \frac{g_L}{h_L} \sum_{\substack{0 \le i < h_L \\ i \equiv j + b \bmod g_L}} \log_p |E_{L,i}|.
+\]
+Covering $\psi_{j,k}(K_{L,T,v})$ by its level-$m$ cylinders (each of diameter at most $p^{-m}$) shows that $\dimH \psi_{j,k}(K_{L,T,v})$ is bounded above by this limit. Countable stability of Hausdorff dimension yields the upper bound in~\eqref{eq:phase-dim}.
+
+\emph{Lower bound (uniform cutoff in $j$).}
+Fix $L \in \mathcal{L}$ and a cyclic class $C_i$. The $h_L$-step graph $L^{h_L}|_{C_i}$ (whose edges are length-$h_L$ walks in $L$ between vertices of $C_i$) is strongly connected and aperiodic: if all of its cycle lengths shared a divisor $d > 1$, then every cycle in $L$ (which meets every class and hence restricts to a closed walk in $L^{h_L}|_{C_i}$) would have length divisible by $d h_L$, contradicting the definition of $h_L$. Thus $L^{h_L}|_{C_i}$ is primitive (cf.~\cite[Section~4.5]{LindMarcus1995}): there exists $M_L \ge 1$ such that for all $0 \le i < h_L$, all $u, v \in C_i$, and all integers $r \ge M_L$, there is a walk in $L$ from $u$ to $v$ of length $r h_L$.
+
+Set $N_L = |L| + M_L h_L$. We claim that for any $u \in C_r$, $v \in C_s$, and any integer $\ell \ge N_L$ with $\ell \equiv s - r \pmod{h_L}$, there is a walk in $L$ from $u$ to $v$ of length $\ell$. Indeed, take a shortest walk in $L$ from $u$ to $v$ of length $\ell_0 < |L|$. Then $\ell - \ell_0 \ge M_L h_L$ is divisible by $h_L$ (as $\ell_0 \equiv s - r \equiv \ell \pmod{h_L}$), so concatenating with a closed walk at $v$ of length $\ell - \ell_0$ gives a walk of length $\ell$.
+
+Define $k_0(G) = \max_{L\in\mathcal{L}}(N_L + 1)$, which depends only on $G$ and not on $j$. Let $j \ge 0$, $k \ge k_0(G)$, $L \in \mathcal{L}$, and $b \in B_L$. Pick a walk $\gamma$ in $G$ from $V_0$ of length $t_0 \ge 0$ ending at $u_0 \in C_{i_0} \subseteq L$ with $i_0 - t_0 \equiv b \pmod{h_L}$. Choose $n_0 \ge 1$ so large that $t_1 := j + (n_0 - 1)k + 1 \ge t_0$, and extend $\gamma$ arbitrarily inside $L$ for $t_1 - t_0$ steps to a fixed vertex $w_0 \in C_{i_1}$, where $i_1 \equiv b + t_1 \pmod{h_L}$. This fixes a single decimated prefix $W \in \Sigma_p^{n_0}$ independently of all subsequent choices.
+
+For each $0 \le i < h_L$ and each digit $d \in E_{L,i}$, fix one internal edge $e_{i,d} = (x_{i,d} \xrightarrow{d} y_{i,d})$ in $L$ with $x_{i,d} \in C_i$ and $y_{i,d} \in C_{i+1 \bmod h_L}$. Set $\phi(n) = (j + b + nk) \bmod h_L$. For any sequence $(d_n)_{n\ge n_0} \in \prod_{n\ge n_0} E_{L,\phi(n)}$, note that:
+\begin{itemize}
+  \item $\phi(n_0) - i_1 \equiv (j + b + n_0 k) - (b + j + (n_0 - 1)k + 1) = k - 1 \pmod{h_L}$, and $k - 1 \ge N_L$, so a walk in $L$ of length $k - 1$ bridges $w_0$ (at time $t_1$) to $x_{\phi(n_0), d_{n_0}}$ (at time $j + n_0 k$);
+  \item traversing $e_{\phi(n), d_n}$ at step $j + nk$ emits $d_n$ and lands at $y_{\phi(n), d_n} \in C_{\phi(n)+1 \bmod h_L}$ at time $j + nk + 1$;
+  \item $\phi(n+1) - (\phi(n) + 1) \equiv k - 1 \pmod{h_L}$ and $k - 1 \ge N_L$, so a walk in $L$ of length $k - 1$ bridges $y_{\phi(n), d_n}$ to $x_{\phi(n+1), d_{n+1}}$.
+\end{itemize}
+Concatenating yields an infinite walk in $G$ whose decimation under $\psi_{j,k}$ is $W d_{n_0} d_{n_0+1} \cdots$. Hence
+\[
+  Q := W \times \prod_{n \ge n_0} E_{L,\phi(n)} \subseteq \psi_{j,k}(K)
+\]
+(distinct digit sequences yield distinct elements of $\Zp$, regardless of nondeterminism in $G$). Equip $Q$ with the uniform product probability measure $\nu$, assigning weight $\prod_{n=n_0}^{m-1} |E_{L,\phi(n)}|^{-1}$ to each level-$m$ cylinder $y + p^m\Zp$ ($y \in Q$, $m > n_0$). Writing $s = \frac{g_L}{h_L} \sum_{i \equiv j+b \bmod g_L} \log_p |E_{L,i}|$, periodicity implies that every level-$m$ cylinder $y + p^m\Zp$ ($y \in Q$, $m \ge 0$) satisfies $\nu(y + p^m\Zp) \le C p^{-ms}$ for a constant $C$ independent of $y$ and $m$ (absorbing $m \le n_0$ into $C$; for $s = 0$ the lower bound $\dimH \ge 0$ is trivial). By the ultrametric inequality, any nonempty set $U$ of diameter $p^{-m}$ meeting $Q$ lies inside $y + p^m\Zp$ for any $y \in U \cap Q$, so the mass distribution principle yields $\dimH \psi_{j,k}(K) \ge \dimH Q \ge s$. Maximizing over $L \in \mathcal{L}$ and $b \in B_L$ completes the proof.
+\end{proof}
+
+\begin{corollary}[Maximality criteria]\label{cor:max-dim}
+In Theorem~\ref{thm:phase-dim}, set $M = \max_{L\in\mathcal{L}} |E(L)|$. Then
+\[
+  M = \max_{x \in K} \bigl|\{a \in \Sigma_p : a_n(x) = a \text{ for infinitely many } n\}\bigr|,
+\]
+so $M$ is intrinsic to $K$. Moreover:
+\begin{enumerate}[label=(\roman*)]
+  \item For every $j \ge 0$ and $k \ge k_0(G)$, $\dimH \psi_{j,k}(K) = \log_p M$ if and only if there exist $L \in \mathcal{L}$ and $b \in B_L$ such that $|E_{L,i}| = M$ for every $0 \le i < h_L$ with $i \equiv j + b \pmod{g_L}$.
+  \item We have $\dimH \psi_{j,k}(K) = \log_p M$ for all $j \ge 0$ and all sufficiently large $k$ (equivalently, for some fixed $j \ge 0$ and all sufficiently large $k$) if and only if there exists $L \in \mathcal{L}$ such that $|E_{L,i}| = M$ for all $0 \le i < h_L$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Every infinite walk in $G$ eventually stays inside some $L \in \mathcal{L}$, so every $x \in K$ has at most $|E(L)| \le M$ digits occurring infinitely often. Conversely, picking a maximizing $L \in \mathcal{L}$, reaching $L$ from $V_0$, and repeating a closed walk in $L$ that traverses every internal edge of $L$ produces $x \in K$ hitting every digit of $E(L)$ infinitely often; hence $M$ is intrinsic to $K$.
+
+Because $1 \le |E_{L,i}| \le |E(L)| \le M$ for all $L, i$, the average in~\eqref{eq:phase-dim} equals $\log_p M$ if and only if every term in the maximizing sum equals $\log_p M$, proving~(i). For~(ii), sufficiency follows from~(i) since $B_L \ne \emptyset$. For necessity, choose $k \ge k_0(G)$ with $k \equiv 1 \pmod{\lcm_{L\in\mathcal{L}} h_L}$; then $g_L = 1$ for every $L \in \mathcal{L}$, so~(i) forces some $L$ to satisfy $|E_{L,i}| = M$ for all $0 \le i < h_L$.
+\end{proof}
+
+\begin{remark}
+Theorem~\ref{thm:phase-dim} recovers and strengthens~\cite[Theorem~7.1]{HareVavra2024}: if a loop class $L_0$ has a vertex with two return paths of coprime length, then the SCC $L \supseteq L_0$ containing $L_0$ satisfies $h_L = 1$, $g_L = 1$, and $E_{L,0} = E(L) \supseteq E(L_0)$, so~\eqref{eq:phase-dim} gives $\dimH\psi_{j,k}(K) \ge \log_p |E(L_0)|$ for all $j \ge 0$ and $k \ge k_0(G)$, with equality whenever all reachable maximal loop classes satisfy $h_L = 1$. If $K = \emptyset$ (e.g., an acyclic digit graph), $\mathcal{L}(G) = \emptyset$ and $\dimH\psi_{j,k}(\emptyset) = 0$ directly. The quantity $B_L$ can be computed in $O((|V|+|E|)h_L)$ time by breadth-first search on pairs $(v, t \bmod h_L)$, and the entire eventual dimension table $(j, k) \mapsto \dimH\psi_{j,k}(K)$ for $k \ge k_0(G)$ is periodic in both arguments modulo $\lcm_{L\in\mathcal{L}} h_L$.
+\end{remark}
+
+\begin{theorem}[Small-stride finite maximality test]\label{thm:small-stride}
+Under the hypotheses of Theorem~\ref{thm:phase-dim}, fix any $j \ge 0$ and $k \ge 1$. For each $L \in \mathcal{L}$, let $H_{L,k}$ be the directed graph on vertex set $L$ with an edge $u \xrightarrow{d} v$ whenever there is a $k$-edge walk in $L$ from $u$ to $v$ whose \emph{first} edge has label $d$, and let $S_L \subseteq L$ be the set of vertices reachable from $V_0$ in $G$ at some time $j + nk$ ($n \ge 0$). Then $\dimH\psi_{j,k}(K) = \log_p M$ if and only if there exists $L \in \mathcal{L}$ with $|E(L)| = M$ such that the finite-word language of $(H_{L,k}, S_L)$ equals $E(L)^*$, equivalently, the empty subset $\emptyset$ is unreachable in the subset-construction DFA of $(H_{L,k}, S_L)$ over the alphabet $E(L)$ starting at $S_L$.
+\end{theorem}
+
+\begin{proof}
+Write $K = \bigcup_{L\in\mathcal{L}} K_L$, where $K_L$ consists of points admitting an infinite walk from $V_0$ eventually remaining in $L$. Then $\dimH\psi_{j,k}(K) = \max_{L\in\mathcal{L}} \dimH\psi_{j,k}(K_L)$. For each $L \in \mathcal{L}$, $S_L$ is nonempty (since $L$ is reachable and contains a cycle) and forward-invariant under $H_{L,k}$ (a $k$-edge walk in $L$ advances time from $j + nk$ to $j + (n+1)k$). Let $X(H_{L,k}, S_L) \subseteq E(L)^\infty$ be the set of infinite words accepted by $(H_{L,k}, S_L)$. For each $u \in S_L$, fixing one walk from $V_0$ to $u$ of length $j + n_u k$ yields a prefix $w_u \in \Sigma_p^{n_u}$ with $w_u \cdot X(H_{L,k}, u) \subseteq \psi_{j,k}(K_L)$, so $\dimH\psi_{j,k}(K_L) \ge \dimH X(H_{L,k}, S_L)$. Conversely, every $x \in K_L$ visits some $u \in S_L$ at some first sampling time $j + nk$ inside its $L$-tail, so $\psi_{j,k}(K_L) \subseteq \bigcup_{n\ge 0} \bigcup_{w\in\Sigma_p^n} w \cdot X(H_{L,k}, S_L)$, giving equality $\dimH\psi_{j,k}(K_L) = \dimH X(H_{L,k}, S_L)$.
+
+Any $L$ with $|E(L)| < M$ satisfies $\dimH X(H_{L,k}, S_L) \le \log_p |E(L)| < \log_p M$. Now fix $L$ with $|E(L)| = M$. If $M = 1$, then $S_L \ne \emptyset$ and every vertex of $L$ has out-degree at least $1$ in $H_{L,k}$, so the finite-word language is $E(L)^*$ and $\dimH X(H_{L,k}, S_L) = 0 = \log_p 1$. Assume $M \ge 2$, and form the accessible subset-construction DFA $\mathcal{D}_L$ of $(H_{L,k}, S_L)$ on the nonempty subsets reachable from $S_L$, over the alphabet $E(L)$ with initial state $S_L$ (deleting the state $\emptyset$). Every nonempty state $U$ of $\mathcal{D}_L$ has at least one outgoing edge (as every vertex of $L$ has out-degree $\ge 1$ in $H_{L,k}$) and at most $|E(L)| = M$ outgoing edges.
+
+If $\emptyset$ is unreachable over $E(L)$, then $\mathcal{D}_L$ accepts all of $E(L)^*$; by K\"onig's lemma, $X(H_{L,k}, S_L) = E(L)^\infty$, which has dimension $\log_p M$. Conversely, if $\dimH X(H_{L,k}, S_L) = \log_p M$, then the adjacency matrix $T$ of $\mathcal{D}_L$ (restricted to nonempty states reachable from $S_L$) has spectral radius $\rho(T) = M$~\cite{AbramLagarias2014a,MauldinWilliams1988} (note the matrix is upper block-triangular over its SCCs). Hence some irreducible SCC block $T|_{Q'}$ has spectral radius $M$. Since every row sum of $T|_{Q'}$ is at most $M$, Perron--Frobenius forces every row sum of $T|_{Q'}$ to equal $M$ (cf.~\cite[Theorem~4.4.7]{LindMarcus1995}). Pick any $U_1 \in Q'$; then $\delta_{\mathcal{D}_L}(U_1, z) \ne \emptyset$ for every $z \in E(L)^*$. Because $S_L$ is forward-invariant under $H_{L,k}$ and $U_1$ is reachable from $S_L$, we have $U_1 \subseteq S_L$. By monotonicity of subset transitions, $\emptyset \ne \delta_{\mathcal{D}_L}(U_1, z) \subseteq \delta_{\mathcal{D}_L}(S_L, z)$ for all $z \in E(L)^*$. Thus $\emptyset$ is unreachable.
+\end{proof}
+
+\begin{remark}
+Because every vertex of a cyclic SCC $L$ lies on a cycle inside $L$, reachability at some time $j + nk$ ($n \ge 0$) is equivalent to reachability at some time $t \ge 0$ with $t \equiv j \pmod k$ (if $t < j$, choose a cycle in $L$ of length $c \ge 1$ through the vertex and traverse it a sufficiently large multiple of $k$ times to reach a time $j + nk \ge j$ with the same residue modulo~$k$). When $\emptyset$ is reachable, a shortest word $w \in E(L)^l$ reaching $\emptyset$ is explicitly forbidden at every sampled block inside $L$ (by forward invariance of $S_L$), directly witnessing $\dimH X(H_{L,k}, S_L) \le l^{-1} \log_p(M^l - 1) < \log_p M$ even without spectral theory. (Note also that computing the exact value of $\dimH\psi_{j,k}(K)$ at fixed $(j,k)$ is already effective in principle by combining~\cite[Theorems~3.6 and~3.9]{AbramLagariasSlonim2021b} with~\cite[Theorem~3.1]{AbramLagarias2014a}; Theorem~\ref{thm:small-stride} gives a direct combinatorial test for maximality without eigenvalue computation.)
+\end{remark}
+
+\begin{example}
+In~\cite[Example~7.5]{HareVavra2024} ($p = 3$, maps $x \mapsto 9x+3$ and $9x+6$), the accessible DFA has one cyclic SCC $L$ with $h_L = 2$, $E_{L,0} = \{0\}$, $E_{L,1} = \{1,2\}$, $M = 3$, and $B_L = \{0\}$. Theorem~\ref{thm:phase-dim} yields $0$ ($k, j$ even), $\log_3 2$ ($k$ even, $j$ odd), and $\frac{1}{2}\log_3 2 = \log_9 2$ ($k$ odd), matching~\cite{HareVavra2024} for all $j$ and all $k \ge 1$. For a non-essential example~\cite[Example~7.4]{HareVavra2024}, maximizing over all reachable cyclic SCCs retains the non-essential loop. For a multi-period example at $p = 5$, take start vertex $u_0$, an upstream $2$-cycle $u_0 \xrightarrow{0} u_1 \xrightarrow{0} u_0$, a connecting edge $u_1 \xrightarrow{1} v_0$, and a downstream $3$-cycle $L_2$ ($v_0 \to v_1 \to v_2 \to v_0$) with phase alphabets $E_{L_2,0}=\{0,1\}$, $E_{L_2,1}=\{2\}$, and $E_{L_2,2}=\{0,1,2,3,4\}$ (so $M = 5$). The upstream $2$-cycle expands $B_{L_2}$ to $\{0,1,2\}$, so for every $j \ge 0$ and every sufficiently large $k$ divisible by~$3$, $\dimH\psi_{j,k}(K) = \log_5 5 = 1$ even though the $3$-cycle starting directly at $v_0$ has $B_{L_2} = \{0\}$ and fails to achieve dimension~$1$ for all~$j$.
+\end{example}
+
+\section{Finite-Quotient Self-Similarity and the Saturated Carry Automaton}\label{sec:carry}
+
+\begin{theorem}[Finite-quotient boundedness criterion]\label{thm:quotient}
+Let $Y \subseteq \Zp$ be a nonempty compact set, and write $Y_n = Y \bmod p^n \subseteq \ZZ/p^n\ZZ$ for $n \ge 1$. Let $h_n$ (respectively $h_n^{\mathrm{sgn}}$) denote the minimum cardinality of a cover of $Y_n$ by subsets of $Y_n$ each of which is either a singleton or of the form
+\begin{equation}\label{eq:mod-piece}
+  b + p^m u Y_n \bmod p^n, \qquad 1 \le m < n,\quad b \in \ZZ/p^n\ZZ,
+\end{equation}
+where $u$ ranges over $(\ZZ/p^n\ZZ)^\times$ for $h_n$ and over $\{\pm 1\}$ for $h_n^{\mathrm{sgn}}$.
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{(Literal linear contractions, allowing slope~$0$.)} $Y$ is the attractor of finitely many literal linear contractions (resp.\ maps $a_i x + b_i$ with $a_i \in \{0\} \cup \{\pm p^m : m \ge 1\}$) if and only if $\sup_{n\ge 1} h_n < \infty$ (resp.\ $\sup_{n\ge 1} h_n^{\mathrm{sgn}} < \infty$). When finite, the supremum equals the minimum number of maps.
+  \item \emph{(Injective linear contractions, $a_i \ne 0$.)} Suppose $Y$ is not a singleton. Then $Y$ is the attractor of finitely many injective linear contractions (resp.\ signed linear contractions) if and only if $Y$ has no isolated points and $\sup_{n\ge 1} h_n < \infty$ (resp.\ $\sup_{n\ge 1} h_n^{\mathrm{sgn}} < \infty$). When finite, the supremum equals the minimum number of maps.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We treat the general unit case; the signed case is identical replacing $S = p\Zp$ by $S = \{0\} \cup \{\pm p^m : m \ge 1\}$, both of which are compact subsets of $\Zp$. Note first that $h_n \le h_{n+1}$ for all $n \ge 1$: reducing a cover of $Y_{n+1}$ modulo $p^n$ maps singletons to singletons, pieces with $m = n$ to singletons $\{b \bmod p^n\} \subseteq Y_n$, and pieces with $1 \le m < n$ to $b + p^m u Y_n \bmod p^n \subseteq Y_n$.
+
+\emph{Necessity.} Any IFS $\{F_i(x) = a_i x + b_i\}_{i=1}^N$ with $a_i \in S$ and attractor $Y \subseteq \Zp$ has $b_i \in \Zp$ (Section~\ref{sec:prelim}), and reducing $Y = \bigcup_{i=1}^N F_i(Y)$ modulo $p^n$ produces a cover of $Y_n$ of size at most $N$ by pieces of the form~\eqref{eq:mod-piece} (for $1 \le v_p(a_i) < n$) and singletons $\{b_i \bmod p^n\}$ (for $v_p(a_i) \ge n$, including $a_i = 0$). Hence $\sup_n h_n \le N$. In~(ii), if every $a_i \ne 0$ and $|Y| \ge 2$, then for any $y \in Y$ and $r \ge 1$ there is a length-$r$ composition $F_\omega$ with $y \in F_\omega(Y) \subseteq Y$. Injectivity gives $|F_\omega(Y)| \ge 2$, while $\diam(F_\omega(Y)) \le p^{-r} \diam(Y) \to 0$, so $y$ is not isolated.
+
+\emph{Sufficiency.} Suppose $N := \sup_n h_n < \infty$. For each $n \ge 1$, take a cover of $Y_n$ of size $N$ (repeating pieces if $h_n < N$), and lift each piece to a pair $(a_{n,i}, b_{n,i}) \in S \times \Zp$ (setting $a_{n,i} = 0$ and $b_{n,i}$ a lift of the singleton for singleton pieces). By compactness of $(S \times \Zp)^N$, pass to a subsequence $n_r \to \infty$ such that $(a_{n_r,i}, b_{n_r,i}) \to (a_i, b_i) \in S \times \Zp$ for each $1 \le i \le N$, and set $F_i(x) = a_i x + b_i$.
+
+Fix any precision $t \ge 1$. For all sufficiently large $r$, we have $n_r \ge t$ and $(a_{n_r,i}, b_{n_r,i}) \equiv (a_i, b_i) \pmod{p^t}$ for every $i$. Reducing the level-$n_r$ equality $Y_{n_r} = \bigcup_{i=1}^N (a_{n_r,i} Y_{n_r} + b_{n_r,i}) \bmod p^{n_r}$ modulo $p^t$ gives $Y_t = (\bigcup_{i=1}^N F_i(Y)) \bmod p^t$. Since this holds for every $t \ge 1$ and both $Y$ and $\bigcup_{i=1}^N F_i(Y)$ are compact, we conclude $Y = \bigcup_{i=1}^N F_i(Y)$. Because every $F_i$ is a contraction with $|a_i|_p \le p^{-1}$, $Y$ is the unique nonempty compact attractor of $\{F_1,\dots,F_N\}$. This proves~(i) and gives $N_{\min} \le \sup_n h_n \le N_{\min}$.
+
+For~(ii), assume in addition that $Y$ is nonsingleton with no isolated points. Let $K_1 = \bigcup_{a_i \ne 0} F_i(Y)$. Since $Y$ is compact, $K_1$ is closed in $Y$, so $Y \setminus K_1$ is open in $Y$ and contained in the finite set $\{b_j : a_j = 0\}$. In a Hausdorff space every point of a finite open set is isolated; hence $Y \setminus K_1 = \emptyset$ and $Y = K_1$. Because $Y$ is infinite, at least one map has $a_i \ne 0$ (in fact at least two, since a single contraction has a singleton attractor). Deleting all constant maps yields an injective IFS of size at most $N$ with attractor $Y$, establishing~(ii) and equality with $N_{\min}$.
+\end{proof}
+
+\begin{remark}[Necessity of the isolated-point hypothesis]\label{rem:isolated}
+Under the literal definition~\cite[p.~247]{HareVavra2024}, constant maps cannot be omitted: for $p = 2$, the set $K = \{0\} \cup (1 + 2\Zp)$ is simultaneously a $2$-adic path set fractal (3-state DFA) and the attractor of $\{x \mapsto 0,\, x \mapsto 2x - 1,\, x \mapsto 2x + 1\}$. For every $k \ge 1$, $\psi_{0,k}(K) = K$ is nonsingleton with $h_n^{\mathrm{sgn}} \le 3$ for all $n$, yet $0$ is isolated in $K$, so $K$ admits no injective linear IFS. Similarly, at $p = 3$, $Y = \{0\} \cup \{3^k : k \ge 0\}$ is a path set fractal and the attractor of $\{x \mapsto 3x,\, x \mapsto 1\}$ ($h_n^{\mathrm{sgn}} = 2$ for all $n$), while every $3^k$ is isolated. (Notice also that $Y = \{0\} \cup (2 + 3C_{\{0,1\}})$ fails to be self-similar even allowing constant maps, so literal self-similarity is not merely ``injective self-similarity plus finitely many isolated points'': any injective contraction $u 3^m Y + b \subseteq Y$ ($m \ge 1$, $u \in \mathbb{Z}_3^\times$) must send $2 + 3C_{\{0,1\}}$ into itself, forcing $b = 2 + 3z$ with $z = z_{<m-1} + z_{m-1}3^{m-1} + 3^m\tilde{z} \in C_{\{0,1\}}$ and $z + 2u 3^{m-1} + 3^m u C_{\{0,1\}} \subseteq C_{\{0,1\}}$. Writing $z + 2u 3^{m-1} = w + 3^m c_0$ ($0 \le w < 3^m$, hence $w \in \{0,1\}^m$), Lemma~\ref{lem:rigidity} forces $(u, c_0) \in \{(+1, 0), (-1, -1/2)\}$: for $u = +1$, $z_{m-1} = 0$ puts digit~$2$ at position~$m - 1$, while $z_{m-1} = 1$ carries into position~$m$ and forces $\tilde{z} + 1 = 0$, i.e., $\tilde{z} = -1 \equiv 2 \pmod 3$; for $u = -1$, borrowing from $z_{m-1} - 2 < 0$ forces $\tilde{z} - 1 = -1/2$, i.e., $\tilde{z} = 1/2 \equiv 2 \pmod 3$—contradicting $\tilde{z} \in C_{\{0,1\}}$ in every case. Since $Y$ is uncountable, no finite family of constant maps covers $Y$, so $Y$ fails even literal self-similarity.)
+\end{remark}
+
+We next link signed self-similarity to condition~(C) for path set fractals via a finite saturated carry safety automaton.
+
+\begin{theorem}[Automatic translation rationality]\label{thm:carry}
+Let $Y \subseteq \Zp$ be a nonsingleton $p$-adic path set fractal. Suppose $Y$ is the attractor of $N \ge 1$ signed linear contractions $F_i(x) = \varepsilon_i p^{m_i} x + b_i$ with $\varepsilon_i \in \{\pm 1\}$, $m_i \ge 1$, and arbitrary $b_i \in \Zp$. Then there exist rational translations $b_i' \in \Zp \cap \QQ$ such that $Y$ is the attractor of $\{x \mapsto \varepsilon_i p^{m_i} x + b_i'\}_{i=1}^N$. In particular, for nonsingleton path set fractals, signed self-similarity is equivalent to condition~(C), with the exact same minimum number of maps.
+\end{theorem}
+
+\begin{proof}
+Let $\mathcal{D} = (Q, q_0, \delta)$ be a trim DFA recognizing $Y$, with absorbing sink $\bot$. Fix $N$, $\varepsilon = (\varepsilon_1,\dots,\varepsilon_N) \in \{\pm 1\}^N$, and $m = (m_1,\dots,m_N) \in \ZZ_{\ge 1}^N$. Set $M_0 = \max_i m_i$. Write any tuple $\mathbf{b} = (b_1,\dots,b_N) \in \Zp^N$ as a joint base-$p$ digit stream $\vec{\beta}_t = (\beta_{1,t},\dots,\beta_{N,t}) \in \Sigma_p^N$ ($t \ge 0$), where $b_i = \sum_{t\ge 0} \beta_{i,t} p^t$.
+
+Define the finite tuple space $\mathcal{T} = Q \times \bigl((Q \cup \{\wait, \bot\}) \times \{-1,0,1\}\bigr)^N$. For any finite word $w = y_0 \cdots y_{t-1} \in \Sigma_p^t$ and prefix $\vec{\beta}_0 \cdots \vec{\beta}_{t-1}$, define $q_{\mathrm{tgt}}(w) = \delta(q_0, w) \in Q \cup \{\bot\}$ and, for each $1 \le i \le N$, the copy state $(q_i(w), c_i(w))$ recursively from $(q_i(\emptyset), c_i(\emptyset)) = (\wait, 0)$ as follows:
+\begin{itemize}
+  \item If $q_i = \bot$, then $(q_i', c_i') = (\bot, 0)$.
+  \item If $q_i \ne \bot$ and $t < m_i$ (pre-activation), set $(q_i', c_i') = (\wait, 0)$ if $y_t = \beta_{i,t}$, and $(\bot, 0)$ otherwise.
+  \item If $q_i \ne \bot$ and $t \ge m_i$ (replacing $(q_i, c_i) = (\wait, 0)$ by $(q_0, 0)$ if $q_i = \wait$), let $x \in \Sigma_p$ be the unique digit satisfying $\beta_{i,t} + \varepsilon_i x + c_i \equiv y_t \pmod p$, and set $c_i' = (\beta_{i,t} + \varepsilon_i x + c_i - y_t)/p \in \ZZ$. If $\varepsilon_i = +1$ and $c_i \in \{0,1\}$, then $-(p-1) \le \beta_{i,t} + x + c_i - y_t \le 2p - 1$, forcing $c_i' \in \{0,1\}$. If $\varepsilon_i = -1$ and $c_i \in \{-1,0\}$, then $-2p + 1 \le \beta_{i,t} - x + c_i - y_t \le p - 1$, forcing $c_i' \in \{-1,0\}$. In both cases (and for every prime $p \ge 2$), $c_i' \in \{-1,0,1\}$. Set $q_i' = \delta(q_i, x)$, normalizing $c_i' = 0$ if $q_i' = \bot$.
+\end{itemize}
+
+By induction on $t$, $q_i(w) \ne \bot$ holds if and only if $w$ matches the first $t$ digits of $b_i + \varepsilon_i p^{m_i} x$ for some $x$ whose first $\max(0, t - m_i)$ digits are accepted by $\mathcal{D}$. Because $\mathcal{D}$ is coaccessible and $Y \ne \emptyset$, this holds if and only if $\sum_{s<t} y_s p^s \in F_i(Y) \bmod p^t$. Likewise, $q_{\mathrm{tgt}}(w) \ne \bot$ if and only if $\sum_{s<t} y_s p^s \in Y \bmod p^t$. Therefore, by compactness of $Y$ and $\bigcup_{i=1}^N F_i(Y)$, the equality $Y = \bigcup_{i=1}^N F_i(Y)$ holds if and only if for every $t \ge 0$ and every $w \in \Sigma_p^t$,
+\begin{equation}\label{eq:safety}
+  \bigl(q_{\mathrm{tgt}}(w) \ne \bot\bigr) \iff \bigl(\exists\, i \in \{1,\dots,N\} \text{ with } q_i(w) \ne \bot\bigr).
+\end{equation}
+(In particular, if some copy $i$ maps an element $x \in Y$ to $y = F_i(x) \notin Y$, then at the first length $t$ where $y \bmod p^t \notin Y \bmod p^t$, the prefix $w = y_0\cdots y_{t-1}$ has $q_{\mathrm{tgt}}(w) = \bot$ while $q_i(w) \ne \bot$, violating~\eqref{eq:safety}.)
+
+Construct a finite deterministic \emph{safety automaton} $\mathcal{S}(\mathcal{D}, \varepsilon, m)$ whose states are pairs $(U, \tau) \in 2^{\mathcal{T}} \times \{0,1,\dots,M_0\}$, with initial state $(\{(q_0, (\wait,0)^N)\}, 0)$. On reading $\vec{\beta} \in \Sigma_p^N$ from $(U, \tau)$, compute the successor $(q_{\mathrm{tgt}}', (q_i', c_i')_i)$ of every tuple in $U$ and every $y \in \Sigma_p$ using step clock $\tau$. Reject if any successor violates~\eqref{eq:safety}; otherwise keep the successors with $q_{\mathrm{tgt}}' \in Q$ as $U'$ and advance the clock to $\tau' = \min(\tau + 1, M_0)$. (Discarding successors with $q_{\mathrm{tgt}}' = \bot$ preserves exactness of~\eqref{eq:safety}: whenever a step does not reject, every discarded tuple equals $(\bot, (\bot,0)^N)$, which is absorbing and satisfies~\eqref{eq:safety} on all descendants.)
+
+By construction, a stream $(\vec{\beta}_t)_{t\ge 0}$ stays in $\mathcal{S}(\mathcal{D}, \varepsilon, m)$ forever if and only if the corresponding $\mathbf{b} \in \Zp^N$ satisfies $Y = \bigcup_{i=1}^N (\varepsilon_i p^{m_i} Y + b_i)$. Since $\mathcal{S}(\mathcal{D}, \varepsilon, m)$ is finite and admits at least one infinite path (from the hypothesis $\mathbf{b}$), it contains a reachable directed cycle. Following a prefix into that cycle and repeating the cycle forever produces an eventually periodic digit stream $(\vec{\beta}_t')_{t\ge 0}$, whose sum defines rational translations $b_1',\dots,b_N' \in \Zp \cap \QQ$ yielding $Y = \bigcup_{i=1}^N (\varepsilon_i p^{m_i} Y + b_i')$. Finally, since $Y$ is not a singleton, the maps cannot all share a single fixed point (otherwise that point would be the unique attractor); removing any duplicate maps leaves at least two maps with at least two distinct fixed points, so condition~(C) holds.
+\end{proof}
+
+\begin{theorem}[Fixed-arity decidability with unknown exponents]\label{thm:switch}
+Let $Y \subseteq \Zp$ be a nonsingleton $p$-adic path set fractal with trim DFA $\mathcal{D} = (Q, q_0, \delta)$. For any fixed integer $N \ge 2$, it is decidable whether $Y$ admits a condition~(C) IFS of size at most $N$ (equivalently, of exact size $N$ with $N$ distinct maps) with unknown exponents $m_i \ge 1$ and unknown rational translations $b_i \in \Zp \cap \QQ$.
+\end{theorem}
+
+\begin{proof}
+First verify $|Y| > 1$ (checkable on $\mathcal{D}$ by testing whether some reachable state has out-degree $\ge 2$). Note that if $Y$ admits a condition~(C) IFS $\{F_1,\dots,F_{N'}\}$ with $2 \le N' < N$, adjoining distinct iterates $F_1^{\circ r} \circ F_2$ (with $r$ chosen so their contraction exponents strictly exceed those already present) yields a condition~(C) IFS of exact size $N$ with $N$ distinct maps.
+
+Branch over all sign tuples $\varepsilon \in \{\pm 1\}^N$ (up to permutation, $N+1$ choices). Modify the safety automaton of Theorem~\ref{thm:carry} by replacing the saturated clock $\tau$ with a monotone activation vector $\sigma \in \{0,1\}^N$, initialized at $\sigma(0) = 0^N$. From state $(U, \sigma)$, on reading $\vec{\beta} \in \Sigma_p^N$:
+\begin{enumerate}
+  \item Advance every tuple in $U$ and every $y \in \Sigma_p$ using pre-activation rules for copies with $\sigma_i = 0$ and post-activation rules (with carry) for copies with $\sigma_i = 1$; reject if any successor violates~\eqref{eq:safety}, and let $U_{\mathrm{base}}$ be the set of surviving tuples with $q_{\mathrm{tgt}}' \in Q$.
+  \item Nondeterministically choose any $\sigma' \in \{0,1\}^N$ with $\sigma_i' \ge \sigma_i$ for all $i$ (permanently activating any subset of inactive copies \emph{after} processing the current digit, which forces every activation exponent to satisfy $m_i \ge 1$ and rules out isometries $m_i = 0$), replace every $(\wait, 0)$ entry in a newly activated coordinate of $U_{\mathrm{base}}$ by $(q_0, 0)$ to form $U'$, and transition to $(U', \sigma')$.
+\end{enumerate}
+The resulting finite directed graph has at most $2^{|\mathcal{T}|} \cdot 2^N$ states. We accept if and only if, for some $\varepsilon \in \{\pm 1\}^N$, there is a directed cycle reachable from $(\{(q_0,(\wait,0)^N)\}, 0^N)$ lying entirely inside the \emph{all-active stratum} $\sigma = 1^N$.
+
+If $Y$ admits a condition~(C) IFS of size $N' \le N$, first pad it to exact size $N$ as above, giving $\{x \mapsto \varepsilon_i p^{m_i} x + b_i\}_{i=1}^N$ with $m_i \ge 1$ and $b_i \in \Zp \cap \QQ$. Flipping $\sigma_i$ from $0$ to $1$ after step $t = m_i - 1 \ge 0$ produces an infinite safe path that lies in the all-active stratum $\sigma = 1^N$ from state index $t = \max_i m_i$ onward, hence enters a cycle in $\sigma = 1^N$. Conversely, any lasso ending in a cycle inside $\sigma = 1^N$ activates every copy $i$ at some finite step $m_i \ge 1$, reads an eventually periodic stream $\vec{\beta}_t$ defining $b_i \in \Zp \cap \QQ$, and satisfies~\eqref{eq:safety} at every depth, so $Y = \bigcup_{i=1}^N (\varepsilon_i p^{m_i} Y + b_i)$. Since $|Y| > 1$, deduplicating gives a condition~(C) IFS of size at most $N$ (and padding as above yields exact size $N$).
+\end{proof}
+
+\begin{remark}
+Requiring the cycle to lie inside $\sigma = 1^N$ is essential. If one tests only for an arbitrary infinite safe path, a copy can stay at $\sigma_i = 0$ forever, simulating a constant map ($m_i = \infty$). For example, at $p = 3$ with $N = 2$ and $\varepsilon = (+1, +1)$, the isolated-point path set $Y = \{0\} \cup \{3^k : k \ge 0\}$ admits an infinite safe run activating copy~1 at $m_1 = 1, b_1 = 0$ while keeping copy~2 permanently inactive with $b_2 = 1$, yet fails condition~(C); requiring $\sigma = 1^2$ rejects it cleanly. Likewise, pre-filtering $|Y| > 1$ prevents accepting a rational singleton via duplicate maps sharing the same fixed point.
+\end{remark}
+
+\section{Affine Rigidity and a Finite Cycle Criterion}\label{sec:cycle}
+
+We now specialize to eventually homogeneous Cantor sets
+\[
+  Y = A_0 + p^L C_D, \qquad C_D = \left\{\sum_{r\ge 0} a_r p^r : a_r \in D\right\},
+\]
+where $L \ge 1$, $\emptyset \ne A_0 \subseteq \{0,1,\dots,p^L-1\}$, and $D \subseteq \Sigma_p = \{0,1,\dots,p-1\}$. Note that we do not assume $L$ is minimal. For $|D| = 1$, $Y$ is finite: if $|A_0| = 1$, then $Y = \{y_0\} \subset \Zp \cap \QQ$ is a rational singleton, which is injective (and signed) self-similar via $x \mapsto px + (1-p)y_0$ and fails only condition~(C); if $|A_0| \ge 2$, then $Y$ fails both injective self-similarity and condition~(C), and is trivially literal p.~247 self-similar via constant maps. For $|D| = p$, $Y = A_0 + p^L \Zp$ is clopen and satisfies condition~(C) via $\{x \mapsto p^L x + (a + p^L r) : a \in A_0,\; 0 \le r < p^L\}$, which already comprises $p^L |A_0| \ge p \ge 2$ maps with pairwise distinct fixed points $(a + p^L r)/(1 - p^L) \in \Zp \cap \QQ$. The nontrivial case is $2 \le |D| < p$, which forces $p \ge 3$.
+
+\begin{lemma}[Exact affine rigidity of $C_D$]\label{lem:rigidity}
+Let $p \ge 3$ and $D \subseteq \Sigma_p$ with $2 \le |D| < p$. Suppose $u \in \Zp^\times$ and $c \in \Zp$ satisfy $u C_D + c \subseteq C_D$. Then either
+\begin{enumerate}[label=(\roman*)]
+  \item $u = +1$ and $c = 0$, or
+  \item $u = -1$, $\min D + \max D - D = D$ (as ordinary integers), and $c = (\min D + \max D)/(1 - p)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For every $n \ge 1$, the map $x \mapsto ux + c$ is a bijection on $\ZZ/p^n\ZZ$, so $|(u C_D + c) \bmod p^n| = |C_D \bmod p^n| = |D|^n$. Containment therefore forces $(u C_D + c) \bmod p^n = C_D \bmod p^n$ for all $n$, and compactness gives $u C_D + c = C_D$.
+
+We next note that $C_D$ has trivial translation stabilizer: if $C_D + t = C_D$ with $t \ne 0$, write $t = p^r v$ ($r \ge 0$, $v \in \Zp^\times$). Examining the $r$-th $p$-adic digit of $t + x$ for $x \in C_D$ (no carry enters from positions $< r$) yields $D + (v \bmod p) \equiv D \pmod p$. Since $p$ is prime and $v \not\equiv 0 \pmod p$, $D$ would be invariant under a generator of $\ZZ/p\ZZ$, contradicting $1 \le |D| < p$.
+
+Now decompose $C_D = \bigsqcup_{d\in D} (d + p C_D)$. For each $d \in D$, let $\rho(d) \in D$ be the residue $(ud + c) \bmod p$ and set $\alpha(d) = (ud + c - \rho(d))/p \in \Zp$. Because $x \mapsto ux + c \bmod p$ maps $D$ into $D$ bijectively, $\rho : D \to D$ is a bijection, and matching fibers modulo $p$ in $u C_D + c = C_D$ gives $u C_D + \alpha(d) = C_D = u C_D + c$. Hence $C_D + (\alpha(d) - c) = C_D$, so $\alpha(d) = c$ for all $d \in D$. Thus
+\[
+  \rho(d) = u d + (1 - p) c \qquad \text{in } \Zp \text{ for every } d \in D.
+\]
+Choosing $d_1 = \max D > \min D = d_2$ (possible since $|D| \ge 2$) yields
+\[
+  u = \frac{\rho(d_1) - \rho(d_2)}{d_1 - d_2} \in \QQ,
+\]
+with ordinary real absolute value $|u|_{\RR} \le (\max D - \min D)/(\max D - \min D) = 1$. Since $u^{-1} C_D - u^{-1} c = C_D$ as well, the same argument gives $|u^{-1}|_{\RR} \le 1$, forcing $u \in \{+1, -1\}$.
+
+If $u = +1$, then $\rho(d) - d = (1 - p)c \in \ZZ$ is a constant shift permuting the finite set $D \subset \ZZ$, forcing $c = 0$. If $u = -1$, then $\rho(d) + d = (1 - p)c =: s \in \ZZ$ gives $s - D = D$ in $\ZZ$, forcing $s = \min D + \max D$ and $c = (\min D + \max D)/(1 - p)$. Conversely, both cases satisfy $u C_D + c = C_D$ directly (for $u = -1$, $c = \sum_{r\ge 0} s p^r$ converges as a geometric series in $\Zp$ and gives $c - \sum_{r\ge 0} a_r p^r = \sum_{r\ge 0} (s - a_r) p^r \in C_D$, since every coefficient $s - a_r$ lies in $D \subseteq \Sigma_p$).
+\end{proof}
+
+\begin{remark}
+Lemma~\ref{lem:rigidity} contrasts sharply with real-line affine embeddings of self-similar Cantor sets~\cite{FengHuangRao2014,Algom2018}, where non-trivial arithmetic resonance conditions are required to rule out irrational or algebraic slopes. In $\Zp$, the prime modulus $p$ and ultrametric fiber matching force $u \in \{\pm 1\}$ unconditionally. For earlier studies of multiplicative translates $u C_D$ of $3$-adic Cantor sets via path sets, see~\cite{AbramLagarias2015,AbramBolshakovLagarias2017}.
+\end{remark}
+
+\begin{theorem}[Finite cycle criterion for $A_0 + p^L C_D$]\label{thm:cycle}
+Let $p \ge 3$, $L \ge 1$, $\emptyset \ne A_0 \subseteq \{0,\dots,p^L-1\}$, and $D \subseteq \Sigma_p$ with $2 \le |D| < p$, and put $Y = A_0 + p^L C_D$. Identify $D^L$ with the set of ordinary integers $\{\sum_{i=0}^{L-1} d_i p^i : d_i \in D\}$. Set $E_D = \{\pm 1\}$ if $\min D + \max D - D = D$ and $E_D = \{+1\}$ otherwise, and define the set of \emph{marked} blocks
+\[
+  \mathcal{M} = \bigcup \bigl\{\, \beta + \varepsilon A_0 : \varepsilon \in E_D,\; \beta \in \ZZ,\; \beta + \varepsilon A_0 \subseteq D^L \text{ (as ordinary integers)} \,\bigr\}.
+\]
+Let $\Gamma_{\mathcal{U}}$ be the directed de Bruijn graph of unmarked words $\mathcal{U} = D^L \setminus \mathcal{M}$, with vertex set $D^{L-1}$ (a single vertex $\emptyset$ when $L = 1$) and an edge $w_0 \cdots w_{L-2} \to w_1 \cdots w_{L-1}$ for each $w_0 \cdots w_{L-1} \in \mathcal{U}$.
+
+Then the following are equivalent:
+\begin{enumerate}[label=(\roman*)]
+  \item $Y$ is a $p$-adic self-similar set under literal linear contractions~\cite[p.~247]{HareVavra2024};
+  \item $Y$ is a $p$-adic self-similar set under injective linear contractions ($u_i \in \Zp^\times$);
+  \item $Y$ satisfies condition~(C)~\cite[p.~248]{HareVavra2024};
+  \item $\Gamma_{\mathcal{U}}$ is acyclic.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $|D| \ge 2$, $Y$ is uncountable and has no isolated points. Thus (i)$\iff$(ii) by Theorem~\ref{thm:quotient}, and (iii)$\implies$(ii) is immediate. It suffices to prove (ii)$\implies$(iv) and (iv)$\implies$(iii).
+
+First characterize any injective contraction $F(x) = u p^m x + b$ ($m \ge L$, $u \in \Zp^\times$, $b \in \Zp$) satisfying $F(Y) \subseteq Y$. For each $a \in A_0$, we have $(u p^m a + b) + p^{L+m} u C_D \subseteq A_0 + p^L C_D$. Reducing modulo $p^L$ gives $u p^m a + b \equiv a' \pmod{p^L}$ for some $a' \in A_0$, and dividing by $p^L$ shows that $w_a + p^m c_a + p^m u C_D \subseteq C_D$ for some $w_a \in D^m$ and $c_a \in \Zp$. Hence $u C_D + c_a \subseteq C_D$. By Lemma~\ref{lem:rigidity}, $u = \varepsilon \in E_D$ and $c_a = c(\varepsilon)$ is uniquely determined by $\varepsilon$ (independent of $a$), with $c(+1) = 0$ and $c(-1) = (\min D + \max D)/(1-p)$. Writing $b_0 = b - p^{L+m} c(\varepsilon)$, it follows that for every $a \in A_0$,
+\[
+  b_0 + \varepsilon p^m a = a'_a + p^L w_a \in A_0 + p^L D^m.
+\]
+In particular, $b_0 \in \ZZ$ is a single ordinary integer independent of $a$ (no modular wrap occurs, because Lemma~\ref{lem:rigidity} fixes the full $p$-adic carry $c(\varepsilon)$ uniquely). Since $m \ge L$, write $b_0 = a_* + p^L w_0 + p^m \beta$ uniquely with $0 \le a_* < p^L$, $0 \le w_0 < p^{m-L}$, and $\beta \in \ZZ$. Comparing base-$p$ expansions of $b_0 + \varepsilon p^m a$ yields $a_* \in A_0$, $w_0 \in D^{m-L}$, and $\beta + \varepsilon a \in D^L$ for every $a \in A_0$ (as ordinary integers, with no carry out of the block $[m, m+L-1]$). Consequently, every element of $F(Y)$ lies in $a_* + p^L(w_0 + p^{m-L}(\beta + \varepsilon A_0) + p^m C_D)$, so its digits at positions $[L+m-L, L+m-1] = [m, m+L-1]$ form a marked block in $\mathcal{M}$.
+
+\emph{(ii)$\implies$(iv).} Let $\mathcal{F}$ be a finite injective linear IFS with attractor $Y$. Replace $\mathcal{F}$ by its $L$-fold iterate $\mathcal{F}^{(L)}$; then $Y = \bigcup_{G\in\mathcal{F}^{(L)}} G(Y)$ and every $G \in \mathcal{F}^{(L)}$ has contraction exponent $m_G \ge L$. By the preceding paragraph, for any $a \in A_0$ and any $d = (d_r)_{r\ge 0} \in D^\infty$, the point $y = a + p^L \sum_{r\ge 0} d_r p^r \in Y$ lies in some $G(Y)$, so the length-$L$ factor $d_{m_G-L} \cdots d_{m_G-1}$ belongs to $\mathcal{M}$. If $\Gamma_{\mathcal{U}}$ contained a directed cycle, choose a vertex $v_0 \in D^{L-1}$ on the cycle and form an infinite word $d = (d_r)_{r\ge 0} \in D^\infty$ by writing $v_0$ followed periodically by the final digit $w_{L-1}$ of each edge $w_0\cdots w_{L-1}$ traversed along the cycle (when $L = 1$, simply repeat the digit of a self-loop in $\mathcal{U}$); then $d$ contains no factor in $\mathcal{M}$, a contradiction.
+
+\emph{(iv)$\implies$(iii).} If $\Gamma_{\mathcal{U}}$ is acyclic, every directed walk in $\Gamma_{\mathcal{U}}$ has at most $|D|^{L-1} - 1$ edges. Setting $R = |D|^{L-1} + L - 1$, every word $v = d_0 \cdots d_{R-1} \in D^R$ therefore contains a marked factor $u_v := \sum_{i=0}^{L-1} d_{r(v)+i} p^i \in \mathcal{M}$ for some $0 \le r(v) \le R - L$. By definition of $\mathcal{M}$, choose $(\varepsilon_v, \beta_v)$ with $\varepsilon_v \in E_D$, $\beta_v \in \ZZ$, and $u_v \in \beta_v + \varepsilon_v A_0 \subseteq D^L$, and let $w_v = \sum_{i=0}^{r(v)-1} d_i p^i \in D^{r(v)}$ and $m_v = r(v) + L \ge L \ge 1$. For each $a \in A_0$ and $v \in D^R$, define
+\[
+  F_{a,v}(x) = \varepsilon_v p^{m_v} x + \bigl(a + p^L w_v + p^{m_v} \beta_v + p^{m_v + L} c(\varepsilon_v)\bigr).
+\]
+Each translation lies in $\Zp \cap \QQ$ and satisfies $F_{a,v}(Y) \subseteq Y$ (using $\varepsilon_v C_D + c(\varepsilon_v) = C_D$ and $\beta_v + \varepsilon_v A_0 \subseteq D^L$). Conversely, given any $y = a + p^L \sum_{r\ge 0} d_r p^r \in Y$, let $v = d_0 \cdots d_{R-1}$, write the marked block $d_{r(v)} \cdots d_{r(v)+L-1}$ as $\beta_v + \varepsilon_v a'$ ($a' \in A_0$), and let $z' = \sum_{r\ge m_v} d_r p^{r-m_v} \in C_D$. Choosing $z \in C_D$ with $\varepsilon_v z + c(\varepsilon_v) = z'$ and putting $x = a' + p^L z \in Y$ yields $F_{a,v}(x) = y$. Hence $Y = \bigcup_{a,v} F_{a,v}(Y)$. Since $Y$ is uncountable, deduplicating $\{F_{a,v}\}$ automatically leaves at least two maps with at least two distinct fixed points, so condition~(C) holds.
+\end{proof}
+
+\begin{example}[Maximal-dimension decimations need not be self-similar]\label{ex:p3}
+Let $p = 3$, $D = \{0,1\}$, and $K = 2 + C_D$. Then $K$ is a condition~(C) attractor under $\{x \mapsto 3x - 4,\; x \mapsto 3x - 3\}$. Adding $2$ to $x = \sum_{r\ge 0} a_r 3^r \in C_D$ produces carry $0$ if $a_0 = 0$, and carry $1$ into position~$1$ if $a_0 = 1$, which always terminates because $a_1 + 1 \in \{1,2\}$. Hence
+\[
+  \psi_{0,2}(K) = \{0,2\} + 3 C_D, \qquad
+  \psi_{1,2}(K) = \{0,1,2\} + 3 C_D, \qquad
+  \psi_{j,2}(K) = C_D \;\; (j \ge 2).
+\]
+All three sets have maximal Hausdorff dimension $\log_3 2$. For $L = 1$, no ordinary translate $\beta + \varepsilon A_0$ fits inside $D = \{0,1\}$ for $A_0 = \{0,2\}$ (ordinary spread $2 > 1$, though it fits modulo~$3$) or $A_0 = \{0,1,2\}$ (cardinality $3 > 2$). Thus $\mathcal{M} = \emptyset$ and $\Gamma_{\mathcal{U}}$ has self-loops, so $\psi_{0,2}(K)$ and $\psi_{1,2}(K)$ fail to be $3$-adic self-similar even under arbitrary unit slopes $u \in \mathbb{Z}_3^\times$ or constant maps, whereas $\psi_{j,2}(K) = C_D$ ($j \ge 2$) satisfies condition~(C).
+\end{example}
+
+\begin{example}[Modular symmetry trap at $p = 5$]\label{ex:p5}
+Take $p = 5$, $D = \{0,1,3\}$, $L = 1$, and $A_0 = \{0,2,3\}$. Here $D$ is reflection-symmetric \emph{modulo~$5$} ($1 - D \equiv D \pmod 5$), so there exist $30$ admissible parameter pairs $(u, b) \in (\ZZ/25\ZZ)^\times \times (\ZZ/25\ZZ)$ giving $b + 5u Y_2 \subseteq Y_2 \bmod 25$ at $n = 2$ (yielding $3$ distinct covering subsets $b_0 + 5D \bmod 25$, so $h_2 = 3$) and $15$ admissible pairs at $n = 3$ (yielding $3$ distinct covering subsets $b_0 + 5D + 25D \bmod 125$, so $h_3 = 3$). However, $D$ is \emph{not} ordinary-symmetric ($\min D + \max D - D = \{0,2,3\} \ne D$), so $E_D = \{+1\}$ and no translate fits inside $D$ ($\mathcal{M} = \emptyset$). By Theorem~\ref{thm:cycle}, $Y = \{0,2,3\} + 5 C_D$ is not $5$-adic self-similar under any unit slopes; indeed, at $n = 4$ all non-singleton $m = 1$ pairs and subsets vanish ($0$ pairs / $0$ pieces).
+\end{example}
+
+\section{Arithmetic Decimation under Power Fourier Decay}\label{sec:fourier}
+
+Beyond path sets, uniform arithmetic decimation follows directly from power Fourier decay via finite discrete Fourier inversion on $\ZZ/p^N\ZZ$. We include this self-contained result as a complementary sufficient condition for both maximal dimension~$1$ and condition~(C). For background on $p$-adic Fourier dimension and Riesz products, see~\cite{FraserHambrook2020,LiuLiao2026}.
+
+\begin{lemma}[Geometric-sum $\ell^1$ bound]\label{lem:geom}
+For every integer $L \ge 1$ and every real $\alpha \in (0, 1)$,
+\[
+  \sum_{M=0}^{L-1} \left|\frac{1}{L} \sum_{r=0}^{L-1} e^{-2\pi i r (M+\alpha)/L}\right| \le 3 + \log L.
+\]
+\end{lemma}
+
+\begin{proof}
+For $M \in \{0, L-1\}$, each summand is at most~$1$. For $1 \le M \le L - 2$, summing the geometric series gives modulus $\frac{|\sin(\pi(M+\alpha))|}{L \sin(\pi(M+\alpha)/L)} \le \frac{1}{L \sin(\pi(M+\alpha)/L)}$. Using $\sin(\pi t) \ge 2\min(t, 1-t)$ on $[0,1]$, the denominator is at least $2\min(M + \alpha, L - M - \alpha) \ge 2\min(M, L - 1 - M)$. Summing over $1 \le M \le L - 2$ gives at most $2 \cdot \frac{1}{2} \sum_{m=1}^{\lfloor L/2 \rfloor} \frac{1}{m} \le 1 + \log L$. Adding the two boundary terms yields $3 + \log L$.
+\end{proof}
+
+\begin{theorem}[Uniform decimation under power Fourier decay]\label{thm:fourier}
+Let $\mu$ be a Borel probability measure on $\Zp$ with topological support $S = \supp(\mu)$. Suppose there exist constants $C > 0$ and $\delta > 0$ such that
+\begin{equation}\label{eq:decay}
+  \bigl|\widehat{\mu}(h/p^n)\bigr|
+  = \left|\int_{\Zp} e^{-2\pi i (h x \bmod p^n)/p^n}\, d\mu(x)\right|
+  \le C p^{-\delta n}
+  \quad (n \ge 1,\; h \in \ZZ,\; p \nmid h).
+\end{equation}
+For $j \ge 0$ and $a \in \Sigma_p$, put $\pi_j(a) = \mu(\{x \in \Zp : a_j(x) = a\})$ and $A_j = \{a \in \Sigma_p : \pi_j(a) > 0\}$. Then there exist $j_0(\mu) \ge 0$ and $k_0(\mu) \ge 1$ such that for all $k \ge k_0(\mu)$ and all $j \ge 0$:
+\begin{enumerate}[label=(\roman*)]
+  \item the pushforward $\nu_{j,k} = (\psi_{j,k})_*\mu$ has a continuous Haar density $f_{j,k}$ on $\Zp$ satisfying
+  \[
+    \sup_{y\in\Zp} \bigl|f_{j,k}(y) - p\,\pi_j(a_0(y))\bigr| \le C'(p, C, \delta)\, p^{-\delta k/2},
+  \]
+  where $C'(p, C, \delta)$ depends only on $p, C, \delta$ (uniformly in $j \ge 0$);
+  \item $\psi_{j,k}(S) = A_j + p\Zp$ (and $\psi_{j,k}(S) = \Zp$ for all $j \ge j_0(\mu)$);
+  \item $\dimH \psi_{j,k}(S) = 1$, and $\psi_{j,k}(S)$ satisfies condition~(C) via the explicit IFS $\{x \mapsto p x + (a + pr) : a \in A_j,\; 0 \le r \le p - 1\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Throughout the proof, for $x \in \Zp$ and $h \in \ZZ$, we write $e^{2\pi i h x / p^n}$ as shorthand for the locally constant character $e^{2\pi i (hx \bmod p^n)/p^n}$, so that $\int_{\Zp} e^{2\pi i h x / p^n}\, d\mu(x) = \overline{\widehat{\mu}(h/p^n)}$.
+
+\emph{Step 1: Single-digit probabilities.}
+Since each digit cylinder $\{x \in \Zp : a_j(x) = a\}$ is clopen, $a \in A_j$ holds precisely when $a$ occurs as the $j$-th digit of some element of $S = \supp(\mu)$. Expanding $\mathbf{1}_{a_j(x) = a}$ on $\ZZ/p^{j+1}\ZZ$ gives
+\[
+  \mathbf{1}_{a_j(x) = a}
+  = \frac{1}{p} + \sum_{\substack{1 \le h < p^{j+1} \\ p \nmid h}}
+    \frac{e^{-2\pi i h a / p}}{p}
+    \left(\frac{1}{p^j}\sum_{r=0}^{p^j-1} e^{-2\pi i h r / p^{j+1}}\right)
+    e^{2\pi i h x / p^{j+1}},
+\]
+as every nonzero $h$ divisible by $p$ has vanishing inner sum. Writing $h = h_0 + p M$ ($1 \le h_0 < p$, $0 \le M < p^j$) and applying Lemma~\ref{lem:geom} with $L = p^j$ and $\alpha = h_0/p$, the $\ell^1$ sum of Fourier coefficients is at most $\frac{p-1}{p}(3 + j\log p) \le 3 + j\log p$. Integrating against $\mu$ and applying~\eqref{eq:decay} yields
+\[
+  \bigl|\pi_j(a) - p^{-1}\bigr| \le C(3 + j\log p)\, p^{-\delta(j+1)} \xrightarrow[j\to\infty]{} 0.
+\]
+Hence there exists $j_0(\mu)$ such that $\pi_j(a) \ge (2p)^{-1}$ for all $j \ge j_0(\mu)$ and all $a \in \Sigma_p$ (so $A_j = \Sigma_p$). Combining with the finitely many $0 \le j < j_0(\mu)$ gives
+\[
+  \pi_{\min}(\mu) := \inf_{j\ge 0} \min_{a \in A_j} \pi_j(a) > 0.
+\]
+
+\emph{Step 2: Block-factored $\ell^1$ bound and continuous density.}
+For $m \ge 1$ and $y \in \Zp$, let $f_m(y) = p^m \nu_{j,k}(y + p^m\Zp)$, so $f_1(y) = p\pi_j(a_0(y))$. Fix $R \ge 1$, a word $(a_0,\dots,a_R) \in \Sigma_p^{R+1}$, and put $N_R = j + Rk + 1$. Set
+\[
+  \Delta_R(a_0,\dots,a_R)
+  = f_{R+1}(y) - f_R(y)
+  = p^{R+1} \int_{\Zp} \left(\prod_{s=0}^{R-1} \mathbf{1}_{a_{j+sk}(x)=a_s}\right)
+    \left(\mathbf{1}_{a_{j+Rk}(x)=a_R} - \frac{1}{p}\right) d\mu(x),
+\]
+where $y$ starts with $a_0,\dots,a_R$. Write the integrand on $\ZZ/p^{N_R}\ZZ$ as $\sum_{h=0}^{p^{N_R}-1} c(h) e^{2\pi i h x / p^{N_R}}$. Expanding $x = \sum_{t=0}^{N_R-1} x_t p^t$ factors $c(h)$ over digit positions: the top digit $x_{N_R-1}$ carries $\mathbf{1}_{x_{N_R-1}=a_R} - \frac{1}{p}$, forcing $c(h) = 0$ whenever $p \mid h$; for $p \nmid h$, each of the $R+1$ fixed positions $t = j + sk$ ($0 \le s \le R$) contributes modulus $1/p$, while the contiguous free blocks contribute
+\[
+  Q_0(h) = \frac{1}{p^j}\sum_{r=0}^{p^j-1} e^{-2\pi i h r / p^{N_R}}
+  \quad\text{and}\quad
+  Q_s(h) = \frac{1}{p^{k-1}}\sum_{r=0}^{p^{k-1}-1} e^{-2\pi i h r / p^{sk}}
+  \;\; (1 \le s \le R).
+\]
+Notice that $Q_0(h)$ depends on $h$ only through its \emph{highest} $j$ digits at positions $[Rk+1, Rk+j]$ plus the fractional shift $r_0/p^{Rk+1}$ from lower digits (writing $h = M_0 p^{Rk+1} + r_0$), and each $Q_s(h)$ depends only on the $(k-1)$-digit block of $h$ at positions $[(s-1)k+1, sk-1]$ plus the fractional shift $r_s/p^{(s-1)k+1} \in (0,1)$ (strictly positive since $p \nmid h$, so $h_0 \ne 0$). Summing $|c(h)|$ sequentially over the base-$p$ digit blocks of $h$ from top to bottom—first the length-$j$ block via Lemma~\ref{lem:geom} (trivial bound~$1$ if $j=0$), then $h_{Rk}$ ($\le p$ choices), then alternately each length-$(k-1)$ block $s=R,\dots,1$ via Lemma~\ref{lem:geom} (trivial bound~$1$ if $k=1$) and $h_{(s-1)k}$ ($\le p$ choices, and $p-1$ at $s=1$), cancelling $p^{-(R+1)}$—yields
+\[
+  \sum_{\substack{0 \le h < p^{N_R} \\ p \nmid h}} |c(h)|
+  \le (3 + j\log p)\bigl(3 + (k-1)\log p\bigr)^R.
+\]
+Integrating against $\mu$ and applying~\eqref{eq:decay} at resolution $N_R = j + Rk + 1$ gives
+\[
+  |\Delta_R(a_0,\dots,a_R)|
+  \le C p^{1-\delta} \bigl((3 + j\log p) p^{-\delta j}\bigr)\, \rho(k)^R,
+  \qquad \rho(k) := p\bigl(3 + (k-1)\log p\bigr) p^{-\delta k}.
+\]
+Because $\delta > 0$, we have $B(p,\delta) := \sup_{j\ge 0} (3 + j\log p) p^{-\delta j} < \infty$. Choose $k_1(p,\delta)$ so that $\rho(k) \le \min(\frac{1}{2}, p^{-\delta k/2})$ for all $k \ge k_1(p,\delta)$. Then for all $k \ge k_1(p,\delta)$ and $j \ge 0$, the locally constant functions $\{f_m\}_{m\ge 1}$ are uniformly Cauchy and converge uniformly to a continuous limit $f_{j,k} : \Zp \to [0,\infty)$ satisfying
+\[
+  \sup_{y\in\Zp} \bigl|f_{j,k}(y) - p\pi_j(a_0(y))\bigr|
+  \le \sum_{R=1}^\infty C p^{1-\delta} B(p,\delta) \rho(k) \cdot 2^{-(R-1)}
+  \le 2 C p^{1-\delta} B(p,\delta)\, p^{-\delta k/2} =: E(k).
+\]
+Integrating against Haar measure $m_p$ on every cylinder confirms $d\nu_{j,k} = f_{j,k}\, dm_p$, proving~(i).
+
+\emph{Step 3: Support, dimension, and condition~(C).}
+Choose $k_0(\mu) \ge k_1(p,\delta)$ so that $E(k) < p\,\pi_{\min}(\mu)$ for all $k \ge k_0(\mu)$. For any $j \ge 0$ and $k \ge k_0(\mu)$, $f_{j,k}(y) \ge p\,\pi_{\min}(\mu) - E(k) > 0$ everywhere on $A_j + p\Zp$, while $(\Sigma_p \setminus A_j) + p\Zp$ has $\nu_{j,k}$-measure~$0$ (and hence $f_{j,k} \equiv 0$ there). Because $S$ is compact and $\psi_{j,k}$ is continuous, $\psi_{j,k}(S) = \supp(\nu_{j,k}) = A_j + p\Zp$, which equals $\Zp$ for $j \ge j_0(\mu)$, proving~(ii).
+
+Finally, $A_j + p\Zp$ contains a $p$-adic ball (since $A_j \ne \emptyset$), so $\dimH(A_j + p\Zp) = 1$. The maps $F_{a,r}(x) = px + (a + pr)$ ($a \in A_j$, $0 \le r < p$) map $A_j + p\Zp$ into itself, cover $A_j + p\Zp$ (given $a + pz$ with $z \in \Zp$, fix any $a^* \in A_j$ and pick $r \in \Sigma_p$ with $r \equiv z - a^* \pmod p$, so $z - r \in A_j + p\Zp$), have cardinality $p|A_j| \ge p \ge 2$, and have pairwise distinct fixed points $(a + pr)/(1 - p) \in \Zp \cap \QQ$. This verifies condition~(C) and proves~(iii).
+\end{proof}
+
+\begin{remark}\label{rem:fourier-sharp}
+The hypothesis $\delta > 0$ is sharp: the Dirac mass $\mu = \delta_0$ satisfies~\eqref{eq:decay} with $C = 1$ and $\delta = 0$, yet $\psi_{j,k}(\{0\}) = \{0\} \ne \{0\} + p\Zp$. The cutoff $k_0(\mu)$ genuinely depends on $\mu$ (not solely on $(p, C, \delta)$): for fixed $p, \delta > 0$, set $C = p^\delta$ and consider for any integer $K \ge 2$ the measure
+\[
+  \mu_K = (1 - p^{-\delta K})\, p\, m_p|_{p\Zp} + p^{-\delta K}\, p^K\, m_p|_{1 + p^K\Zp}.
+\]
+For $p \nmid h$, one has $|\widehat{\mu}_K(h/p)| \le 1 = C p^{-\delta}$, $|\widehat{\mu}_K(h/p^n)| = p^{-\delta K} \le C p^{-\delta n}$ for $2 \le n \le K$, and $\widehat{\mu}_K(h/p^n) = 0$ for $n > K$, so~\eqref{eq:decay} holds uniformly in $K$. Yet $\supp(\mu_K) = p\Zp \cup (1 + p^K\Zp)$ satisfies $\psi_{0,k}(\supp(\mu_K)) \cap (1 + p\Zp) \subseteq 1 + p^2\Zp$ for every $1 \le k < K$, forcing $k_0(\mu_K) \ge K$.
+
+Condition~\eqref{eq:decay} is equivalent to positive $p$-adic Fourier dimension of $\mu$. In particular, applying Theorem~\ref{thm:fourier} to the singular $p$-adic Salem measures of arbitrary Hausdorff and Fourier dimension $\alpha \in (0, 1)$ constructed by Fraser and Hambrook~\cite{FraserHambrook2020} (which satisfy~\eqref{eq:decay} for every $0 < \delta < \alpha/2$) shows that sparse decimation maps zero-Haar-measure singular fractals onto full-dimension condition~(C) sets $A_j + p\Zp$ carrying continuous Haar densities. Conversely, combining Theorem~\ref{thm:fourier} with Corollary~\ref{cor:max-dim} implies that every $p$-adic path set fractal $K$ with $M < p$ (or with $M = p$ failing Corollary~\ref{cor:max-dim}(ii)) has $p$-adic Fourier dimension~$0$: it supports no Borel probability measure satisfying~\eqref{eq:decay} with $\delta > 0$.
+\end{remark}
+
+\section{Concluding Remarks and Open Questions}\label{sec:remarks}
+
+The theorems above settle Hare and V\'avra's maximal-dimension question~(Q1) completely for all $p$-adic path set fractals, clarify the self-similarity question~(Q2) by separating constant-map, injective, signed, and condition~(C) notions, prove automatic translation rationality and fixed-arity decidability for condition~(C), and give a complete terminating decision test for the eventually homogeneous subclass $A_0 + p^L C_D$. Several natural questions remain open:
+
+\begin{enumerate}
+  \item \emph{Unbounded-arity decidability of condition~(C).} Given a finite automaton presenting $Y \subseteq \Zp$, is it decidable whether there exists \emph{some} $N \ge 2$ for which $Y$ satisfies condition~(C)? Theorem~\ref{thm:switch} provides a semi-decision procedure by enumerating $N = 2, 3, \dots$, and Theorem~\ref{thm:quotient} shows failure is equivalent to $\sup_n h_n^{\mathrm{sgn}} = \infty$, but no general computable upper bound on $N$ is known beyond the eventually homogeneous case of Theorem~\ref{thm:cycle}.
+  \item \emph{Non-signed unit slopes.} Can a $p$-adic path set fractal $Y \subseteq \Zp$ be the attractor of finitely many injective linear contractions with slopes $u_i p^{m_i}$ ($u_i \in \Zp^\times$) without satisfying condition~(C)? By Theorem~\ref{thm:cycle} this cannot occur for $Y = A_0 + p^L C_D$, where affine rigidity forces $u_i \in \{\pm 1\}$.
+  \item \emph{Beyond homogeneous tails.} Extend Theorem~\ref{thm:cycle} to decimations whose tails are general sofic / periodic-product $p$-adic path sets rather than i.i.d.\ Cantor sets $C_D$.
+\end{enumerate}
+
+\section*{Reproducibility Note}
+
+The accompanying pure-Python script \texttt{verify\_hare\_vavra.py} (in \texttt{verification/}; summarized in \texttt{CERTIFICATES.md}) uses only the standard library with exact integer and rational arithmetic (zero floating point) and independently checks Theorem~\ref{thm:phase-dim} against exact Perron--Frobenius comparisons on 177 $(G, j, k)$ instances, Theorem~\ref{thm:small-stride} on 239 small-stride instances, exact mod-$p^n$ cover costs and Remark~\ref{rem:isolated} counterexamples, the full unknown-exponent switch automaton of Theorem~\ref{thm:switch} (including rational translation extraction and the $\{0\} \cup \{3^k\}$ regression), Theorem~\ref{thm:cycle} (including Example~\ref{ex:p5} parameter-pair versus subset counts and non-minimal~$L$ invariance), and the exact block-factorization identities and Remark~\ref{rem:fourier-sharp} witness of Theorem~\ref{thm:fourier}. These finite computations corroborate concrete cases and do not substitute for the proofs above.
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+
+\end{document}

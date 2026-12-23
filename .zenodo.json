@@ -1,0 +1,25 @@
+{
+  "title": "Decimation, Maximal Dimension, and Self-Similarity of p-adic Path Sets",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "creators": [
+    {
+      "name": "Wang, Yuanhongde",
+      "orcid": "0009-0002-0915-1481"
+    }
+  ],
+  "description": "Addresses the two open decimation questions in Section 8 (pp. 284-285) of Hare and Vavra (J. Fractal Geom. 11 (2024), 247-287, DOI: 10.4171/JFG/154). Resolves the first question completely for all nonempty p-adic path set fractals via an exact phase-class Hausdorff dimension formula valid above a single graph-dependent stride cutoff independent of offset, together with a finite forbidden-word test for every smaller stride. For the second question, distinguishes literal p. 247 contractions (allowing constant maps), injective linear contractions, signed contractions, and condition (C); characterizes finite-quotient self-similarity by uniform boundedness of minimal mod-p^n covers (plus absence of isolated points in the injective case); proves via a saturated carry safety automaton that signed self-similarity of a nonsingleton path set forces rational translations (condition (C)) and gives a fixed-arity decision procedure with unknown exponents; establishes exact affine rigidity and a terminating de Bruijn cycle criterion for eventually homogeneous sets A_0 + p^L C_D; and proves a self-contained Fourier-decay arithmetic decimation theorem. Includes a 17-page LaTeX/PDF manuscript, standalone proof notes, and a pure-Python zero-float exact verification suite. License: All Rights Reserved with No Claude / No Anthropic exclusion and EU DSM Art. 4(3) TDM opt-out (LicenseRef-AllRightsReserved-NoClaude).",
+  "license": "other-closed",
+  "access_right": "open",
+  "keywords": [
+    "p-adic path set fractals",
+    "decimation",
+    "Hausdorff dimension",
+    "p-adic self-similar sets",
+    "iterated function systems",
+    "finite automata",
+    "Fourier decay",
+    "math.DS",
+    "math.NT"
+  ]
+}
