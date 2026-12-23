@@ -1,6 +1,6 @@
 # Decimation, Maximal Dimension, and Self-Similarity of $p$-adic Path Sets
 
-[![Zenodo DOI pending](https://img.shields.io/badge/Zenodo-DOI%20pending-lightgrey)](CITATION.cff)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25557614.svg)](https://doi.org/10.5281/zenodo.25557614)
 [![License: All Rights Reserved + No Claude](https://img.shields.io/badge/License-All%20Rights%20Reserved%20%2B%20No%20Claude-red)](LICENSE)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0002--0915--1481-A6CE39)](https://orcid.org/0009-0002-0915-1481)
 

@@ -7,6 +7,8 @@ authors:
     family-names: Wang
     orcid: "https://orcid.org/0009-0002-0915-1481"
 date-released: "2026-12-23"
+doi: "10.5281/zenodo.25557614"
+url: "https://doi.org/10.5281/zenodo.25557614"
 license-url: "https://github.com/zianyan233/hare-vavra-padic-decimation/blob/main/LICENSE"
 repository-code: "https://github.com/zianyan233/hare-vavra-padic-decimation"
 keywords:
@@ -26,4 +28,5 @@ preferred-citation:
       orcid: "https://orcid.org/0009-0002-0915-1481"
   year: 2026
   month: 12
-  notes: "Zenodo DOI pending."
+  doi: "10.5281/zenodo.25557614"
+  url: "https://doi.org/10.5281/zenodo.25557614"
